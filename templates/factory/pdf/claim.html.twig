@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Reklamacja - {{ product.key }} ({{ product.id }})</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 12mm;
+
+            @bottom-left {
+                content: "{{ "now"|date("d.m.Y H:i:s") }}";
+                font-size: 12px;
+                color: #000;
+            }
+
+            @bottom-right {
+                content: counter(page) " / " counter(pages);
+                font-size: 12px;
+                color: #000;
+            }
+        }
+        html, body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: #111; }
+        h1 { font-size: 23pt; margin: 0 0 2mm; }
+        .meta { color: #555; margin-bottom: 4mm; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { display: table-header-group; } /* repeat header on every page */
+        tr { page-break-inside: avoid; }
+        th, td { border: 0.5pt solid #999; padding: 1.5mm 2mm; vertical-align: middle; }
+        th { background: #f1f5f9; text-align: left; }
+        .num { text-align: right; white-space: nowrap; }
+        .lp { width: 6mm; text-align: right; color: #555; }
+        tfoot td { font-weight: bold; background: #f8fafc; }
+        .info { width: 100%; margin-bottom: 5mm; }
+        .info td { border: none; border-bottom: 0.5pt solid #e2e8f0; padding: 1mm 2mm; vertical-align: top; }
+        .info td.label { width: 35mm; color: #555; white-space: nowrap; }
+        .preview {
+            width: 12mm; height: 7mm; margin: 0 auto;
+            border: 0.5pt dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+<h1>Reklamacja</h1>
+<h2>{{ product.key }} ({{ product.id }})</h2>
+<div class="meta">Wygenerowano: {{ "now"|date("Y-m-d H:i") }} · Pozycji: {{ rows|length }}</div>
+
+<div>
+<div style="width: 70%; float: left;">
+    {% if extraFields is not empty %}
+        <table class="info">
+            {% for f in extraFields %}
+                <tr>
+                    <td class="label">{{ f.label }}</td>
+                    <td>
+                        {%- if f.name == 'deliveryDate' -%}
+                            {{ f.value|date('d.m.Y') }}
+                        {%- elseif f.name == 'orderValue' -%}
+                            {% if f.value == 0 %}
+                                nieodpłatna
+                            {% else %}
+                                {{ f.value|number_format(2, ",", " ") }}
+                            {%- endif -%}
+                        {%- else -%}
+                            {{ f.value|nl2br }}
+                        {%- endif -%}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+</div>
+<div style="width: 30%; float: left;">
+    <div style="width: 100%; height: 100%; text-align: center;">
+        {% if product.ImagesModel and product.ImagesModel.items|length > 0 %}
+            <img src="{{ product.ImagesModel.items[0].image.getThumbnail("200x200") }}" style="max-width: 100%; max-height: 100%" />
+        {% endif %}
+    </div>
+</div>
+<div style="clear: both"></div>
+</div>
+
+
+{% for vendor, materials in data %}
+
+    <h2>{{ vendor }}</h2>
+    <hr/>
+
+    {% for material, items in materials %}
+
+        <h3>{{ material }}</h3>
+        <div>{{ items[0]['MaterialName'] }}</div>
+
+        <table style="margin-top: 18px">
+            <thead>
+            <tr>
+                <td>#</td>
+                <td>Kod</td>
+                <td>Długość</td>
+                <td>Szerokość</td>
+                <td>Usłojenie</td>
+                <td>Ilość</td>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in items %}
+                <tr>
+                    <td>
+                        {{ loop.index }}
+                    </td>
+                    <td>
+                        <div style="margin-bottom: 8px;">{{ row['Code'] }}</div>
+                        <div style="font-size: 6pt; font-style: italic">{{ row['Description'] }}</div>
+                    </td>
+                    <td>
+                        <div style="margin-bottom: 8px;">
+                            {{ row['Length']|number_format(0, ",", " ") }}
+                        </div>
+                        <div style="font-size: 6pt; font-style: italic">
+                            <div>
+                                {{ row['BorderTop'] }}
+                            </div>
+                            <div>
+                                {{ row['BorderBottom'] }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="margin-bottom: 8px;">
+                            {{ row['Width']|number_format(0, ",", " ") }}
+                        </div>
+                        <div style="font-size: 6pt; font-style: italic">
+                            <div>
+                                {{ row['BorderLeft'] }}
+                            </div>
+                            <div>
+                                {{ row['BorderRight'] }}
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: center">
+                        {% if row['Grain'] %}
+                            •
+                        {% endif %}
+                    </td>
+                    <td style="text-align: center">
+                        {{ row['Quantity'] }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    {% endfor %}
+{% endfor %}
+
+<table style="display: none">
+    <thead>
+    <tr>
+        <th class="lp">#</th>
+        {% for col in columns %}
+            <th class="{{ col.field in numericFields ? 'num' }}">{{ col.title }}</th>
+        {% endfor %}
+        {% if showPreview %}<th>Podgląd</th>{% endif %}
+    </tr>
+    </thead>
+
+    <tbody>
+    {% for row in rows %}
+        <tr>
+            <td class="lp">{{ loop.index }}</td>
+            {% for col in columns %}
+                {% set value = row[col.field] ?? null %}
+                <td class="{{ col.field in numericFields ? 'num' }}">
+                    {%- if col.field == 'Price' and value is not null -%}
+                        {{ value|number_format(2, ',', ' ') }}
+                    {%- else -%}
+                        {{ value }}
+                    {%- endif -%}
+                </td>
+            {% endfor %}
+            {% if showPreview %}
+                <td>
+                    <div class="preview" style="
+                    {%- if row.BorderTop is not null %}border-top: 1.5pt solid #2563eb;{% endif -%}
+                                {%- if row.BorderRight is not null %}border-right: 1.5pt solid #2563eb;{% endif -%}
+                                {%- if row.BorderBottom is not null %}border-bottom: 1.5pt solid #2563eb;{% endif -%}
+                                {%- if row.BorderLeft is not null %}border-left: 1.5pt solid #2563eb;{% endif -%}
+                        "></div>
+                </td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+
+    <tfoot>
+    <tr>
+        <td class="lp"></td>
+        {% for col in columns %}
+            {% if col.field == 'Quantity' %}
+                <td class="num">{{ totals.Quantity }}</td>
+            {% elseif col.field == 'Price' %}
+                <td class="num">{{ totals.Price|number_format(2, ',', ' ') }}</td>
+            {% elseif loop.first %}
+                <td>Razem</td>
+            {% else %}
+                <td></td>
+            {% endif %}
+        {% endfor %}
+        {% if showPreview %}<td></td>{% endif %}
+    </tr>
+    </tfoot>
+</table>
+</body>
+</html>
