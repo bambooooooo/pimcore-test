@@ -33,6 +33,13 @@ class OptimikService
         });
     }
 
+    public function getBOMForSku(string $sku)
+    {
+        $url = '/products/elements/' . $sku;
+
+        return $this->httpClient->request('GET', $url)->toArray();
+    }
+
     public function getUsedSheets(int $l, int $w, string $m)
     {
         return $this->httpClient->request('GET', '/orders/search-sheet?length=' . $l . '&width=' . $w . '&material=' . $m)->toArray();

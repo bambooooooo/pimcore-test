@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Service\OptimikService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Pimcore\Bundle\WebToPrintBundle\Processor;
 use Pimcore\Controller\FrontendController;
 use Pimcore\Model\DataObject;
 use Pimcore\Model\DataObject\Accessory;
@@ -11,16 +13,18 @@ use Pimcore\Model\DataObject\Data\BlockElement;
 use Pimcore\Model\DataObject\Data\ObjectMetadata;
 use Pimcore\Model\DataObject\Product;
 use Pimcore\Model\DataObject\ProductSet;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/products', name: 'products')]
 class ProductController extends FrontendController
 {
-    public function __construct()
+    public function __construct(private readonly OptimikService $optimikService)
     {
 
     }
@@ -225,5 +229,234 @@ class ProductController extends FrontendController
         $response->setContent(ob_get_clean());
 
         return $response;
+    }
+
+    #[Route("/bom/{id}", name: '_bom', methods: ['GET'])]
+    public function fetchProductBOMFromOptimik(Request $request)
+    {
+        $id = (int)$request->get('id');
+
+        if(!Product::getByID($id))
+        {
+            return new Response("Product not found", Response::HTTP_NOT_FOUND);
+        }
+
+        $product = Product::getByID($id);
+
+        $bom = $this->optimikService->getBOMForSku($product->getKey());
+
+        if(!$bom)
+        {
+            return new Response("Product not found", Response::HTTP_NO_CONTENT);
+        }
+
+        try {
+
+            $product->setBOM($bom);
+            $product->save(["versionNote" => "Update BOM from optimik"]);
+
+            return new Response("Ok.", Response::HTTP_OK);
+        }
+        catch(\Exception $e)
+        {
+            return new Response($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    private const ALLOWED_FIELDS = [
+        'Code', 'Description', 'Material', 'MaterialVendor', 'MaterialName',
+        'Length', 'Width', 'Quantity', 'Price', 'Grain',
+        'BorderTop', 'BorderRight', 'BorderBottom', 'BorderLeft',
+    ];
+
+    private const NUMERIC_FIELDS = ['Length', 'Width', 'Quantity', 'Price'];
+
+    private const BORDER_FIELDS = ['BorderTop', 'BorderRight', 'BorderBottom', 'BorderLeft'];
+
+    /**
+     * Extra fields from the HTML forms: form field name => label printed in the PDF.
+     * Order here = order in the PDF header. Add a line for each new form field
+     * (for "name[]" fields use the name without "[]").
+     */
+    private const EXTRA_FIELDS = [
+        'customer' => 'Klient',
+        'orderNumber' => 'Nr reklamacji',
+        'deliveryDate' => 'Termin realizacji',
+        'orderExternalNumber' => 'Nr zewnętrzny reklamacji',
+        'orderValue' => 'Wartość netto reklamacji',
+        'board' => 'Płyta / dekor',
+        'options' => 'Usługi',
+        'notes' => 'Uwagi',
+    ];
+
+    #[Route("/bom/{id}/pdf", name: '_claim', methods: ['POST'])]
+    public function claimRenderPdf(Request $request): Response
+    {
+        $id = (int)$request->get('id');
+        $product = Product::getByID($id);
+
+        if(!$product)
+        {
+            return new Response("Product not found", Response::HTTP_NOT_FOUND);
+        }
+
+        $payload = $request->toArray();
+
+        $columns = $this->sanitizeColumns($payload['columns'] ?? []);
+        $rows = $this->sanitizeRows($payload['rows'] ?? [], $columns);
+        $extraFields = $this->sanitizeExtraFields($payload['fields'] ?? []);
+
+        $extraFields['Id produktu'] = [
+            'name' => 'product_id',
+            'label' => 'Id produktu',
+            'value' => $product->getId()
+        ];
+        $extraFields['Kod produktu'] = [
+            'name' => 'product_code',
+            'label' => 'Kod produktu',
+            'value' => $product->getKey()
+        ];
+        $extraFields['Nazwa produktu'] = [
+            'name' => 'product_name',
+            'label' => 'Nazwa produktu',
+            'value' => $product->getName('pl')
+        ];
+
+
+        if ($columns === [] || $rows === []) {
+            throw new BadRequestHttpException('Nothing to print.');
+        }
+
+        $totals = [
+            'Quantity' => array_sum(array_map(static fn (array $r) => (float) ($r['Quantity'] ?? 0), $rows)),
+            'Price' => round(array_sum(array_map(static fn (array $r) => (float) ($r['Price'] ?? 0), $rows)), 2),
+        ];
+
+        $data = [];
+        foreach($rows as $row)
+        {
+            $material = $row['Material'];
+            $vendor = $row['MaterialVendor'];
+
+            $data[$vendor][$material][] = $row;
+        }
+
+        // Border preview in the PDF, shown when the border columns were sent
+        $showPreview = array_intersect(self::BORDER_FIELDS, array_column($columns, 'field')) !== [];
+
+        $html = $this->renderView('factory/pdf/claim.html.twig', [
+            'id' => $id,
+            'columns' => $columns,
+            'rows' => $rows,
+            'data' => $data,
+            'extraFields' => $extraFields,
+            'totals' => $totals,
+            'numericFields' => self::NUMERIC_FIELDS,
+            'showPreview' => $showPreview,
+            'product' => $product,
+        ]);
+
+        $processor = Processor::getInstance();
+        $pdf = $processor->getPdfFromString($html);
+
+
+        return new Response($pdf, Response::HTTP_OK, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, "Reklamacja-" . $id . ".pdf"),
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * Keeps only whitelisted fields, flattens arrays (checkbox groups) to "a, b, c",
+     * drops empty values.
+     *
+     * @return list<array{name: string, label: string, value: string}>
+     */
+    private function sanitizeExtraFields(mixed $fields): array
+    {
+        if (!\is_array($fields)) {
+            return [];
+        }
+
+        $result = [];
+        foreach (self::EXTRA_FIELDS as $name => $label) {
+            $value = $fields[$name] ?? null;
+
+            if (\is_array($value)) {
+                $value = implode(', ', array_filter(
+                    array_map(static fn ($v) => \is_scalar($v) ? trim((string) $v) : '', $value),
+                    static fn (string $v) => $v !== '',
+                ));
+            } elseif (\is_scalar($value)) {
+                $value = trim((string) $value);
+            } else {
+                $value = '';
+            }
+
+            if ($value === '') {
+                continue;
+            }
+
+            $result[] = [
+                'name' => $name,
+                'label' => $label,
+                'value' => mb_substr($value, 0, 2000),
+            ];
+        }
+
+        return $result;
+    }
+
+    /** @return list<array{field: string, title: string}> */
+    private function sanitizeColumns(mixed $columns): array
+    {
+        if (!\is_array($columns)) {
+            return [];
+        }
+
+        $result = [];
+        foreach ($columns as $col) {
+            $field = \is_array($col) ? ($col['field'] ?? null) : null;
+            if (!\in_array($field, self::ALLOWED_FIELDS, true)) {
+                continue;
+            }
+            $result[] = [
+                'field' => $field,
+                'title' => mb_substr((string) ($col['title'] ?? $field), 0, 50),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param list<array{field: string, title: string}> $columns
+     *
+     * @return list<array<string, scalar|null>>
+     */
+    private function sanitizeRows(mixed $rows, array $columns): array
+    {
+        if (!\is_array($rows)) {
+            return [];
+        }
+
+        // Keep border fields even when not listed as columns, the preview needs them
+        $fields = array_unique([...array_column($columns, 'field'), ...self::BORDER_FIELDS]);
+
+        $result = [];
+        foreach (\array_slice($rows, 0, 2000) as $row) {
+            if (!\is_array($row)) {
+                continue;
+            }
+            $clean = [];
+            foreach ($fields as $field) {
+                $value = $row[$field] ?? null;
+                $clean[$field] = \is_scalar($value) || $value === null ? $value : null;
+            }
+            $result[] = $clean;
+        }
+
+        return $result;
     }
 }

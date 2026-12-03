@@ -93,3 +93,398 @@
 {% if not ('accessories' in hide) %}
     {{ include("factory/listings/_product_accessory_sets.html.twig", {obj: obj}) }}
 {% endif %}
+
+{% if app.user.user.allowed('factory_claims') and obj.BOM %}
+
+    <h2>Lista elementów</h2>
+
+    <form id="pdf-order-form" class="pdf-form" onsubmit="return false;">
+        <div class="row">
+            <div class="col-6">
+                Klient
+            </div>
+            <div class="col-6">
+                <input type="text" name="customer" style="width: 100%"/>
+            </div>
+            <div class="col-6">
+                Nr reklamacji
+            </div>
+            <div class="col-6">
+                <input type="text" name="orderNumber" style="width: 100%"/>
+            </div>
+            <div class="col-6">
+                Nr zewnętrzny reklamacji
+            </div>
+            <div class="col-6">
+                <input type="text" name="orderExternalNumber" style="width: 100%"/>
+            </div>
+            <div class="col-6">
+                Wartość reklamacji
+            </div>
+            <div class="col-6">
+                <input type="number" step="0.01" min="0" name="orderValue" style="width: 100%"/>
+            </div>
+            <div class="col-6">
+                Termin realizacji
+            </div>
+            <div class="col-6">
+                <input type="date" name="deliveryDate" style="width: 100%">
+            </div>
+        </div>
+
+    </form>
+
+    <link href="https://unpkg.com/tabulator-tables@6.6.1/dist/css/tabulator_modern.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.20/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        #example-table .tabulator-row input[type="checkbox"],
+        #example-table .tabulator-header input[type="checkbox"] {
+            width: 13px;
+            height: 13px;
+            transform: scale(1.3);
+            transform-origin: center;
+            cursor: pointer;
+        }
+
+        .border-preview {
+            width: 60px;
+            height: 36px;
+            box-sizing: border-box;
+            margin: auto;
+            background: #f8fafc;
+            border-radius: 2px;
+        }
+
+        .tabulator-row .tabulator-cell.tabulator-row-header,
+        .tabulator-row .tabulator-cell:first-child,
+        .tabulator-row:nth-child(2n) .tabulator-cell:first-child
+        {
+            background-color: #fff !important;
+            border-left: 0;
+        }
+
+    </style>
+
+    <div class="row" style="padding: 12px 0;">
+        <div class="col-6">
+
+        </div>
+        <div class="col-6">
+            <div class="btn btn-info" id="print-pdf" style="width: 100%;">
+                <img src="/bundles/pimcoreadmin/img/flat-color-icons/overlay-error.svg" style="height: 24px;"/>
+                Drukuj reklamację
+            </div>
+        </div>
+    </div>
+
+
+    <div style="margin-bottom: 12px;">
+
+    </div>
+
+    <div id="example-table"></div>
+
+    <script src="https://unpkg.com/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            let selectedData = [];
+            let selectionConfirmed = false;
+
+            function roundToTwo(num) {
+                return +(Math.round(num + "e+2")  + "e-2");
+            }
+
+            function selectedCalc(values, data, params) {
+
+                const numbers = selectedData
+                    .map(row => Number(row[params.field]) * Number(row['Quantity']))
+                    .filter(Number.isFinite);
+
+                if (numbers.length === 0) {
+                    return 0;
+                }
+
+                const sum = roundToTwo(numbers.reduce((a, b) => a + b, 0));
+
+                return params.operation === "avg"
+                    ? sum / numbers.length
+                    : sum;
+            }
+
+            const table = new Tabulator("#example-table", {
+                data: {{ obj.BOM | json_encode | raw }},
+                layout: "fitColumns",
+                selectable: true,
+                rowHeader: {
+                    formatter: "rowSelection",
+                    titleFormatter: "rowSelection",
+                    width: 34,
+                    minWidth: 34,
+                    maxWidth: 34,
+
+                    widthGrow: 0,
+                    widthShrink: 0,
+
+                    resizable: false,
+                    frozen: true,
+
+                    headerSort: false,
+                    headerHozAlign: "center",
+                    hozAlign: "center"
+                },
+                columns: [
+                    {
+                        title: "Element",
+                        editor:"input",
+                        editorParams: {
+                            selectContents: true
+                        },
+                        field: "Code",
+                    },
+                    {
+                        title: "Instrukcja",
+                        field: "Description",
+                    },
+                    {
+                        title: "Material",
+                        field: "Material",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Material Name",
+                        field: "MaterialName",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Dostawca",
+                        field: "MaterialVendor"
+                    },
+                    {
+                        title: "Length",
+                        field: "Length",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Width",
+                        field: "Width",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Grain",
+                        field: "Grain",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Quantity",
+                        field: "Quantity",
+                        editor: "number",
+                        editorParams: {
+                            min: 1,
+                            step: 1,
+                            selectContents: true
+                        },
+
+                        validator: ["required", "integer", "min:0"],
+                        bottomCalc: selectedCalc,
+                        bottomCalcParams: {
+                            field: "Quantity",
+                            operation: "sum"
+                        }
+                    },
+                    {
+                        title: "Preview",
+                        width: 100,
+                        minWidth: 100,
+                        headerSort: false,
+                        visible: false,
+                        download: true,
+                        hozAlign: "center",
+                        formatter: function(cell) {
+
+                            const row = cell.getRow().getData();
+
+                            const preview = document.createElement("div");
+                            preview.className = "border-preview";
+
+                            const border = "2px solid #2563eb";
+
+                            if (row.BorderTop !== null)    preview.style.borderTop = border;
+                            if (row.BorderRight !== null)  preview.style.borderRight = border;
+                            if (row.BorderBottom !== null) preview.style.borderBottom = border;
+                            if (row.BorderLeft !== null)   preview.style.borderLeft = border;
+
+                            return preview;
+                        }
+                    },
+                    {
+                        title: "Price",
+                        field: "Price",
+                        bottomCalc: selectedCalc,
+                        bottomCalcParams: {
+                            field: "Price",
+                            operation: "sum",
+                            precision: 2
+                        },
+                        formatter: function(cell) {
+                            return roundToTwo(cell.getValue());
+                        }
+                    },
+                    {
+                        title: "Obrzeze T",
+                        field: "BorderTop",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Obrzeze R",
+                        field: "BorderRight",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Obrzeze B",
+                        field: "BorderBottom",
+                        visible: false,
+                        download: true
+                    },
+                    {
+                        title: "Obrzeze L",
+                        field: "BorderLeft",
+                        visible: false,
+                        download: true
+                    },
+                ],
+            });
+
+            // Row selection changes invalidate previous confirmation
+            table.on("rowSelectionChanged", function (data) {
+                selectedData = data;
+                selectionConfirmed = false;
+                table.recalc();
+            });
+
+            // Export selected rows to PDF
+            const PDF_URL = "{{ path('products_claim', { id: obj.id }) }}";
+            const PDF_CSRF = "{{ csrf_token('products_claim') }}";
+
+            const PDF_FORMS = ["#pdf-order-form", "#pdf-notes-form"];
+
+            // Columns that go to the PDF: visible ones + hidden ones marked download:true.
+            function pdfColumns() {
+                return table.getColumns()
+                    .map((col) => col.getDefinition())
+                    .filter((def) => def.field && (def.download === true || def.visible !== false))
+                    .map((def) => ({ field: def.field, title: def.title }));
+            }
+
+            // Collects fields from all PDF_FORMS into one object.
+            // "name[]" fields (checkbox groups, multi-selects) become arrays.
+            function pdfExtraFields() {
+                const fields = {};
+                $(PDF_FORMS.join(",")).each(function () {
+                    $.each($(this).serializeArray(), function (_, item) {
+                        const isArray = item.name.endsWith("[]");
+                        const key = isArray ? item.name.slice(0, -2) : item.name;
+                        const value = $.trim(item.value);
+                        if (isArray) {
+                            (fields[key] = fields[key] || []).push(value);
+                        } else {
+                            fields[key] = value;
+                        }
+                    });
+                });
+                return fields;
+            }
+
+            // HTML5 validation (required, pattern, min…) on the extra forms.
+            function pdfFormsValid() {
+                let valid = true;
+                $(PDF_FORMS.join(",")).each(function () {
+                    if (!this.checkValidity()) {
+                        this.reportValidity();
+                        valid = false;
+                        return false; // stop at the first invalid form
+                    }
+                });
+                return valid;
+            }
+
+            function filenameFromXhr(xhr) {
+                const cd = xhr.getResponseHeader("Content-Disposition") || "";
+                const utf = cd.match(/filename\*=UTF-8''([^;]+)/i);
+                if (utf) return decodeURIComponent(utf[1]);
+                const plain = cd.match(/filename="?([^";]+)"?/i);
+                return plain ? plain[1] : null;
+            }
+
+            function saveBlob(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                // To open in a new tab instead: window.open(url, "_blank");
+                $("<a>", { href: url, download: filename })
+                    .appendTo("body")[0].click();
+                $("a[href='" + url + "']").remove();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }
+
+            $("#print-pdf").on("click", function () {
+                const $button = $(this);
+
+                if (!pdfFormsValid()) return;
+
+                if (table.validate() !== true) {
+                    alert("Popraw zaznaczone komórki w tabeli przed wydrukiem.");
+                    return;
+                }
+
+                // Selected rows; if nothing is selected, everything after filters/sorting
+                const selected = table.getSelectedData();
+                const rows = selected.length ? selected : table.getData("active");
+                if (!rows.length) {
+                    alert("Brak wierszy do wydruku.");
+                    return;
+                }
+
+                $.ajax({
+                    url: PDF_URL,
+                    method: "POST",
+                    contentType: "application/json; charset=UTF-8",
+                    processData: false,
+                    data: JSON.stringify({
+                        columns: pdfColumns(),
+                        rows: rows,
+                        fields: pdfExtraFields(),
+                    }),
+                    headers: {
+                        "Accept": "application/pdf",
+                        "X-CSRF-Token": PDF_CSRF,
+                    },
+                    xhrFields: { responseType: "blob" }, // binary response (jQuery 3+)
+                    beforeSend: function () {
+                        $button.prop("disabled", true).data("label", $button.text()).text("Generowanie…");
+                    },
+                })
+                    .done(function (blob, _status, xhr) {
+                        saveBlob(blob, filenameFromXhr(xhr) || "bom.pdf");
+                    })
+                    .fail(function (xhr) {
+                        // Response is a Blob here too – read it as text for the log
+                        const body = xhr.response instanceof Blob ? xhr.response.text() : Promise.resolve("");
+                        body.then((text) => console.error("PDF error", xhr.status, text));
+                        alert("Nie udało się wygenerować PDF (HTTP " + xhr.status + ").");
+                    })
+                    .always(function () {
+                        $button.prop("disabled", false).text($button.data("label"));
+                    });
+            });
+        });
+    </script>
+{% endif %}

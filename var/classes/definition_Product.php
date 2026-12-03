@@ -109,6 +109,7 @@
  * -- Width [quantityValue]
  * -- Height [quantityValue]
  * -- Set [advancedManyToManyObjectRelation]
+ * - BOM [table]
  * - SkipperCNC [manyToManyRelation]
  * - SkipperCNC2 [manyToManyRelation]
  * - MasterCNC [manyToManyRelation]
@@ -153,7 +154,7 @@ return \Pimcore\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Produkt',
    'description' => 'Towar, który można sprzedać',
    'creationDate' => NULL,
-   'modificationDate' => 1795599733,
+   'modificationDate' => 1796296975,
    'userOwner' => 2,
    'userModification' => 2,
    'parentClass' => '',
@@ -4921,6 +4922,122 @@ Brak oznacza dostępność na wszystkich nośnikach, z wysyłką "luzem" włącz
                      'children' => 
                     array (
                       0 => 
+                      \Pimcore\Model\DataObject\ClassDefinition\Data\Table::__set_state(array(
+                         'name' => 'BOM',
+                         'title' => 'Elements',
+                         'tooltip' => '',
+                         'mandatory' => false,
+                         'noteditable' => false,
+                         'index' => false,
+                         'locked' => false,
+                         'style' => '',
+                         'permissions' => NULL,
+                         'fieldtype' => '',
+                         'relationType' => false,
+                         'invisible' => false,
+                         'visibleGridView' => false,
+                         'visibleSearch' => false,
+                         'blockedVarsForExport' => 
+                        array (
+                        ),
+                         'cols' => 17,
+                         'colsFixed' => true,
+                         'rows' => NULL,
+                         'rowsFixed' => false,
+                         'data' => '',
+                         'columnConfigActivated' => true,
+                         'columnConfig' => 
+                        array (
+                          0 => 
+                          array (
+                            'key' => 'id',
+                            'label' => 'id',
+                          ),
+                          1 => 
+                          array (
+                            'key' => 'Code',
+                            'label' => 'Code',
+                          ),
+                          2 => 
+                          array (
+                            'key' => 'Name',
+                            'label' => 'Name',
+                          ),
+                          3 => 
+                          array (
+                            'key' => 'Description',
+                            'label' => 'Description',
+                          ),
+                          4 => 
+                          array (
+                            'key' => 'Quantity',
+                            'label' => 'Quantity',
+                          ),
+                          5 => 
+                          array (
+                            'key' => 'Length',
+                            'label' => 'Length',
+                          ),
+                          6 => 
+                          array (
+                            'key' => 'Width',
+                            'label' => 'Width',
+                          ),
+                          7 => 
+                          array (
+                            'key' => 'Material',
+                            'label' => 'Material',
+                          ),
+                          8 => 
+                          array (
+                            'key' => 'BorderTop',
+                            'label' => 'BorderTop',
+                          ),
+                          9 => 
+                          array (
+                            'key' => 'BorderRight',
+                            'label' => 'BorderRight',
+                          ),
+                          10 => 
+                          array (
+                            'key' => 'BorderBottom',
+                            'label' => 'BorderBottom',
+                          ),
+                          11 => 
+                          array (
+                            'key' => 'BorderLeft',
+                            'label' => 'BorderLeft',
+                          ),
+                          12 => 
+                          array (
+                            'key' => 'Grain',
+                            'label' => 'Grain',
+                          ),
+                          13 => 
+                          array (
+                            'key' => 'Price',
+                            'label' => 'Price',
+                          ),
+                          14 => 
+                          array (
+                            'key' => 'Mass',
+                            'label' => 'Mass',
+                          ),
+                          15 => 
+                          array (
+                            'key' => 'MaterialName',
+                            'label' => 'MaterialName',
+                          ),
+                          16 => 
+                          array (
+                            'key' => 'MaterialVendor',
+                            'label' => 'MaterialVendor',
+                          ),
+                        ),
+                         'height' => '',
+                         'width' => '100%',
+                      )),
+                      1 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Layout\Text::__set_state(array(
                          'name' => 'Layout',
                          'type' => NULL,
@@ -4945,7 +5062,7 @@ Brak oznacza dostępność na wszystkich nośnikach, z wysyłką "luzem" włącz
                          'renderingData' => '',
                          'border' => false,
                       )),
-                      1 => 
+                      2 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Layout\Tabpanel::__set_state(array(
                          'name' => 'Programy CNC',
                          'type' => NULL,
