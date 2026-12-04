@@ -215,8 +215,28 @@
                     : sum;
             }
 
+            function newBlankRow() {
+
+                return {
+                    id: "custom-" + self.crypto.randomUUID(), // unique id, does not collide with BOM ids
+                    _custom: true,                    // row added by the user (all columns editable)
+                    _blank: true,                     // still empty - the "new row" at the end
+                    Code: "",
+                    Description: "",
+                    MaterialVendor: "",
+                    Quantity: 1,
+                    Price: 0,
+                };
+            }
+
+            const isBlankRow = (row) => row.getData()._blank === true;
+            const isCustomCell = (cell) => cell.getRow().getData()._custom === true;
+            const isEmpty = (value) => value === null || value === undefined || String(value).trim() === "";
+
+            const bom = {{ obj.BOM | json_encode | raw }};
+
             const table = new Tabulator("#example-table", {
-                data: {{ obj.BOM | json_encode | raw }},
+                data: [...bom, newBlankRow()],
                 layout: "fitColumns",
                 selectable: true,
                 rowHeader: {
@@ -248,6 +268,10 @@
                     {
                         title: "Instrukcja",
                         field: "Description",
+                        editor:"input",
+                        editorParams: {
+                            selectContents: true
+                        },
                     },
                     {
                         title: "Material",
@@ -263,7 +287,11 @@
                     },
                     {
                         title: "Dostawca",
-                        field: "MaterialVendor"
+                        field: "MaterialVendor",
+                        editor:"input",
+                        editorParams: {
+                            selectContents: true
+                        },
                     },
                     {
                         title: "Length",
@@ -328,6 +356,10 @@
                     {
                         title: "Price",
                         field: "Price",
+                        editor:"input",
+                        editorParams: {
+                            selectContents: true
+                        },
                         bottomCalc: selectedCalc,
                         bottomCalcParams: {
                             field: "Price",
