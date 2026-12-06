@@ -29,6 +29,7 @@ class AdminStyleListener
                     '/static/js/groupPriceList.js',
                     '/static/js/labels.js',
                     '/static/js/productFillmentSpec.js',
+                    '/static/js/openByKey.js',
                 ]
             )
         );

@@ -17,9 +17,12 @@ use Pimcore\Controller\Traits\JsonHelperTrait;
 use Pimcore\Controller\UserAwareController;
 use Pimcore\File;
 use Pimcore\Model\Asset;
+use Pimcore\Model\DataObject;
 use Pimcore\Tool\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -144,5 +147,35 @@ class DataObjectHelperController extends UserAwareController
     protected function getCsvFile(string $fileHandle): string
     {
         return $fileHandle . '.csv';
+    }
+
+    #[Route('/get-by-key', name: "_get_by_key")]
+    public function getObjectsByKey(Request $request): JsonResponse
+    {
+        $key = strtoupper(trim((string)$request->get("key")));
+        if($key === '')
+        {
+            return $this->json(['success' => false, 'data' => []], Response::HTTP_NOT_FOUND);
+        }
+
+        $listing = new DataObject\Listing();
+        $listing->setUnpublished(true);
+        $listing->setCondition("`key` = ?", $key);
+        $listing->setOrderKey('path');
+        $listing->setOrder('ASC');
+
+        $data = [];
+
+        /** @var DataObject $object */
+        foreach($listing->getObjects() as $object)
+        {
+            $data[] = [
+                'id' => $object->getId(),
+                'type' => $object->getType(),
+                'path' => $object->getRealFullPath()
+            ];
+        }
+
+        return $this->json(['success' => true, 'data' => $data]);
     }
 }
