@@ -154,7 +154,7 @@ return \Pimcore\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Produkt',
    'description' => 'Towar, który można sprzedać',
    'creationDate' => NULL,
-   'modificationDate' => 1796296975,
+   'modificationDate' => 1796593003,
    'userOwner' => 2,
    'userModification' => 2,
    'parentClass' => '',
@@ -4940,7 +4940,7 @@ Brak oznacza dostępność na wszystkich nośnikach, z wysyłką "luzem" włącz
                          'blockedVarsForExport' => 
                         array (
                         ),
-                         'cols' => 17,
+                         'cols' => 21,
                          'colsFixed' => true,
                          'rows' => NULL,
                          'rowsFixed' => false,
@@ -5032,6 +5032,26 @@ Brak oznacza dostępność na wszystkich nośnikach, z wysyłką "luzem" włącz
                           array (
                             'key' => 'MaterialVendor',
                             'label' => 'MaterialVendor',
+                          ),
+                          17 => 
+                          array (
+                            'key' => 'extra1Name',
+                            'label' => 'Extra1Name',
+                          ),
+                          18 => 
+                          array (
+                            'key' => 'extra1Value',
+                            'label' => 'Extra1Value',
+                          ),
+                          19 => 
+                          array (
+                            'key' => 'extra2Name',
+                            'label' => 'Extra2Name',
+                          ),
+                          20 => 
+                          array (
+                            'key' => 'extra2Value',
+                            'label' => 'Extra2Value',
                           ),
                         ),
                          'height' => '',

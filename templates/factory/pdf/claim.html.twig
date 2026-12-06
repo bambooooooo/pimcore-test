@@ -41,7 +41,17 @@
     </style>
 </head>
 <body>
-<h1>Reklamacja</h1>
+<div>
+    <div style="float: left; width: 30%;">
+        <h1>Reklamacja</h1>
+    </div>
+    <div style="float: right; padding: 12px 6px; width: 30%; text-align: right; border: 1px solid #000; font-weight: bold; font-size: 22px;">
+        {% if extraFields|filter(item => item.name == 'customer')|length > 0 %}
+            {{ extraFields|filter(item => item.name == 'customer')|first.value }}
+        {% endif %}
+    </div>
+    <div style="clear: both;"></div>
+</div>
 <h2>{{ product.key }} ({{ product.id }})</h2>
 <div class="meta">Wygenerowano: {{ "now"|date("Y-m-d H:i") }} · Pozycji: {{ rows|length }}</div>
 
@@ -109,8 +119,18 @@
                         {{ loop.index }}
                     </td>
                     <td>
-                        <div style="margin-bottom: 8px;">{{ row['Code'] }}</div>
-                        <div style="font-size: 6pt; font-style: italic">{{ row['Description'] }}</div>
+                        <div style="padding: 4px 0;">{{ row['Code'] }}</div>
+                        <div style="padding: 4px 0; font-size: 6pt; font-style: italic">{{ row['Description'] }}</div>
+                        {% if row['extra1Name'] %}
+                            <div style="padding: 4px 0; font-weight: bolder">
+                                {{ row['extra1Name'] }} ({{ row['extra1Value'] }})
+                            </div>
+                        {% endif %}
+                        {% if row['extra2Name'] %}
+                            <div style="padding: 4px 0; font-weight: bolder;">
+                                {{ row['extra2Name'] }} ({{ row['extra2Value'] }})
+                            </div>
+                        {% endif %}
                     </td>
                     <td>
                         <div style="margin-bottom: 8px;">

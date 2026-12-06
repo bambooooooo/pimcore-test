@@ -96,15 +96,13 @@
 
 {% if app.user.user.allowed('factory_claims') and obj.BOM %}
 
-    <h2>Lista elementów</h2>
-
     <form id="pdf-order-form" class="pdf-form" onsubmit="return false;">
         <div class="row">
             <div class="col-6">
                 Klient
             </div>
             <div class="col-6">
-                <input type="text" name="customer" style="width: 100%"/>
+                <input type="text" name="customer" style="width: 100%" required/>
             </div>
             <div class="col-6">
                 Nr reklamacji

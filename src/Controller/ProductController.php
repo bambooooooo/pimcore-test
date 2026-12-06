@@ -267,6 +267,7 @@ class ProductController extends FrontendController
         'Code', 'Description', 'Material', 'MaterialVendor', 'MaterialName',
         'Length', 'Width', 'Quantity', 'Price', 'Grain',
         'BorderTop', 'BorderRight', 'BorderBottom', 'BorderLeft',
+        'extra1Name', 'extra1Value', 'extra2Name', 'extra2Value',
     ];
 
     private const NUMERIC_FIELDS = ['Length', 'Width', 'Quantity', 'Price'];
@@ -343,7 +344,6 @@ class ProductController extends FrontendController
 
         // Border preview in the PDF, shown when the border columns were sent
         $showPreview = array_intersect(self::BORDER_FIELDS, array_column($columns, 'field')) !== [];
-
         $html = $this->renderView('factory/pdf/claim.html.twig', [
             'id' => $id,
             'columns' => $columns,
@@ -355,6 +355,8 @@ class ProductController extends FrontendController
             'showPreview' => $showPreview,
             'product' => $product,
         ]);
+
+
 
         $processor = Processor::getInstance();
         $pdf = $processor->getPdfFromString($html);
