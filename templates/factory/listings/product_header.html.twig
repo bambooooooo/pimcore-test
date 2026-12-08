@@ -199,7 +199,7 @@
             function selectedCalc(values, data, params) {
 
                 const numbers = selectedData
-                    .map(row => Number(row[params.field]) * Number(row['Quantity']))
+                    .map(row => Number(row[params.field]) * (params.field == 'Quantity' ? 1 : Number(row['Quantity'])))
                     .filter(Number.isFinite);
 
                 if (numbers.length === 0) {
