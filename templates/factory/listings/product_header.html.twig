@@ -485,8 +485,10 @@
             }
 
             function saveBlob(blob, filename) {
-                const url = URL.createObjectURL(blob);
-                // To open in a new tab instead: window.open(url, "_blank");
+                const url = URL.createObjectURL(blob); 
+		window.open(url, "_blank");
+		return;
+		
                 $("<a>", { href: url, download: filename })
                     .appendTo("body")[0].click();
                 $("a[href='" + url + "']").remove();
