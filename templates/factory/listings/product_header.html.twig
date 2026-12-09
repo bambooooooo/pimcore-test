@@ -228,6 +228,7 @@
                     Extra1Value: "",
                     Extra2Name: "",
                     Extra2Value: "",
+                    Mass: 0,
                 };
             }
 
@@ -420,6 +421,12 @@
                         visible: false,
                         download: true
                     },
+                    {
+                        title: "Mass",
+                        field: "Mass",
+                        visible: false,
+                        download: true
+                    },
                 ],
             });
 
@@ -486,9 +493,9 @@
 
             function saveBlob(blob, filename) {
                 const url = URL.createObjectURL(blob); 
-		window.open(url, "_blank");
-		return;
-		
+                window.open(url, "_blank");
+                return;
+
                 $("<a>", { href: url, download: filename })
                     .appendTo("body")[0].click();
                 $("a[href='" + url + "']").remove();

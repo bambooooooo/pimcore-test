@@ -20,6 +20,10 @@
                 color: #000;
             }
         }
+        * {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
         html, body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: #111; }
         h1 { font-size: 23pt; margin: 0 0 2mm; }
         .meta { color: #555; margin-bottom: 4mm; }
@@ -27,6 +31,7 @@
         thead { display: table-header-group; } /* repeat header on every page */
         tr { page-break-inside: avoid; }
         th, td { border: 0.5pt solid #999; padding: 1.5mm 2mm; vertical-align: middle; }
+        thead tr td { background: #d8d8d8; font-weight: bold; }
         th { background: #f1f5f9; text-align: left; }
         .num { text-align: right; white-space: nowrap; }
         .lp { width: 6mm; text-align: right; color: #555; }
@@ -41,56 +46,58 @@
     </style>
 </head>
 <body>
-<div>
-    <div style="float: left; width: 30%;">
-        <h1>Reklamacja</h1>
+<section>
+    <div>
+        <div style="float: left; width: 30%;">
+            <h1>Reklamacja</h1>
+        </div>
+        <div style="float: right; padding: 12px 6px; width: 30%; text-align: right; border: 1px solid #000; font-weight: bold; font-size: 22px;">
+            {% if extraFields|filter(item => item.name == 'customer')|length > 0 %}
+                {{ extraFields|filter(item => item.name == 'customer')|first.value }}
+            {% endif %}
+        </div>
+        <div style="clear: both;"></div>
     </div>
-    <div style="float: right; padding: 12px 6px; width: 30%; text-align: right; border: 1px solid #000; font-weight: bold; font-size: 22px;">
-        {% if extraFields|filter(item => item.name == 'customer')|length > 0 %}
-            {{ extraFields|filter(item => item.name == 'customer')|first.value }}
-        {% endif %}
-    </div>
-    <div style="clear: both;"></div>
-</div>
-<h2>{{ product.key }} ({{ product.id }})</h2>
-<div class="meta">Wygenerowano: {{ "now"|date("Y-m-d H:i") }} · Pozycji: {{ rows|length }}</div>
+    <h2>{{ product.key }} ({{ product.id }})</h2>
+    <div class="meta">Wygenerowano: {{ "now"|date("Y-m-d H:i") }} · Pozycji: {{ rows|length }}</div>
 
-<div>
-<div style="width: 70%; float: left;">
-    {% if extraFields is not empty %}
-        <table class="info">
-            {% for f in extraFields %}
-                <tr>
-                    <td class="label">{{ f.label }}</td>
-                    <td>
-                        {%- if f.name == 'deliveryDate' -%}
-                            {{ f.value|date('d.m.Y') }}
-                        {%- elseif f.name == 'orderValue' -%}
-                            {% if f.value == 0 %}
-                                nieodpłatna
-                            {% else %}
-                                {{ f.value|number_format(2, ",", " ") }}
+    <div>
+    <div style="width: 70%; float: left;">
+        {% if extraFields is not empty %}
+            <table class="info">
+                {% for f in extraFields %}
+                    <tr>
+                        <td class="label">{{ f.label }}</td>
+                        <td>
+                            {%- if f.name == 'deliveryDate' -%}
+                                {{ f.value|date('d.m.Y') }}
+                            {%- elseif f.name == 'orderValue' -%}
+                                {% if f.value == 0 %}
+                                    nieodpłatna
+                                {% else %}
+                                    {{ f.value|number_format(2, ",", " ") }}
+                                {%- endif -%}
+                            {%- else -%}
+                                {{ f.value|nl2br }}
                             {%- endif -%}
-                        {%- else -%}
-                            {{ f.value|nl2br }}
-                        {%- endif -%}
-                    </td>
-                </tr>
-            {% endfor %}
-        </table>
-    {% endif %}
-</div>
-<div style="width: 30%; float: left;">
-    <div style="width: 100%; height: 100%; text-align: center;">
-        {% if product.ImagesModel and product.ImagesModel.items|length > 0 %}
-            <img src="{{ product.ImagesModel.items[0].image.getThumbnail("200x200") }}" style="max-width: 100%; max-height: 100%" />
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
         {% endif %}
     </div>
-</div>
-<div style="clear: both"></div>
-</div>
+    <div style="width: 30%; float: left;">
+        <div style="width: 100%; height: 100%; text-align: center;">
+            {% if product.ImagesModel and product.ImagesModel.items|length > 0 %}
+                <img src="{{ product.ImagesModel.items[0].image.getThumbnail("200x200") }}" style="max-width: 100%; max-height: 100%" />
+            {% endif %}
+        </div>
+    </div>
+    <div style="clear: both"></div>
+    </div>
+</section>
 
-
+<section>
 {% for vendor, materials in data %}
 
     <h2>{{ vendor }}</h2>
@@ -108,11 +115,14 @@
                 <td>Kod</td>
                 <td>Długość</td>
                 <td>Szerokość</td>
+                <td>Waga</td>
                 <td>Usłojenie</td>
                 <td>Ilość</td>
             </tr>
             </thead>
             <tbody>
+            {% set group_Mass = 0 %}
+            {% set group_Qty = 0 %}
             {% for row in items %}
                 <tr>
                     <td>
@@ -158,6 +168,9 @@
                             </div>
                         </div>
                     </td>
+                    <td>
+                        {{ row['Mass'] ?? "-" }}
+                    </td>
                     <td style="text-align: center">
                         {% if row['Grain'] %}
                             •
@@ -167,69 +180,62 @@
                         {{ row['Quantity'] }}
                     </td>
                 </tr>
+
+                {% set group_Mass = group_Mass + (row['Mass'] ?? 0) * (row['Quantity'] ?? 0)   %}
+                {% set group_Qty = group_Qty + (row['Quantity'] ?? 0) %}
             {% endfor %}
             </tbody>
+            <tfoot>
+                <tr>
+                    <td class="lp"></td>
+                    <td>Razem</td>
+                    <td></td>
+                    <td></td>
+                    <td class="num">{{ group_Mass|number_format(2, ',', ' ') }}</td>
+                    <td></td>
+                    <td class="num">{{ group_Qty }}</td>
+                </tr>
+            </tfoot>
         </table>
-
     {% endfor %}
 {% endfor %}
+</section>
 
-<table style="display: none">
-    <thead>
-    <tr>
-        <th class="lp">#</th>
-        {% for col in columns %}
-            <th class="{{ col.field in numericFields ? 'num' }}">{{ col.title }}</th>
-        {% endfor %}
-        {% if showPreview %}<th>Podgląd</th>{% endif %}
-    </tr>
-    </thead>
+<section>
 
-    <tbody>
-    {% for row in rows %}
-        <tr>
-            <td class="lp">{{ loop.index }}</td>
-            {% for col in columns %}
-                {% set value = row[col.field] ?? null %}
-                <td class="{{ col.field in numericFields ? 'num' }}">
-                    {%- if col.field == 'Price' and value is not null -%}
-                        {{ value|number_format(2, ',', ' ') }}
-                    {%- else -%}
-                        {{ value }}
-                    {%- endif -%}
-                </td>
-            {% endfor %}
-            {% if showPreview %}
-                <td>
-                    <div class="preview" style="
-                    {%- if row.BorderTop is not null %}border-top: 1.5pt solid #2563eb;{% endif -%}
-                                {%- if row.BorderRight is not null %}border-right: 1.5pt solid #2563eb;{% endif -%}
-                                {%- if row.BorderBottom is not null %}border-bottom: 1.5pt solid #2563eb;{% endif -%}
-                                {%- if row.BorderLeft is not null %}border-left: 1.5pt solid #2563eb;{% endif -%}
-                        "></div>
-                </td>
-            {% endif %}
-        </tr>
-    {% endfor %}
-    </tbody>
+    <h2>Pakowanie</h2>
+    <hr/>
 
-    <tfoot>
-    <tr>
-        <td class="lp"></td>
-        {% for col in columns %}
-            {% if col.field == 'Quantity' %}
-                <td class="num">{{ totals.Quantity }}</td>
-            {% elseif col.field == 'Price' %}
-                <td class="num">{{ totals.Price|number_format(2, ',', ' ') }}</td>
-            {% elseif loop.first %}
-                <td>Razem</td>
-            {% else %}
+    <table>
+        <thead>
+            <tr>
+                <td>Długość paczki</td>
+                <td>Szerokość paczki</td>
+                <td>Wysokość paczki</td>
+                <td>Waga paczki</td>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="height: 40px;">
                 <td></td>
-            {% endif %}
-        {% endfor %}
-        {% if showPreview %}<td></td>{% endif %}
-    </tr>
-    </tfoot>
-</table>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="width:40%; float: right; height: 140px; margin-top: 32px">
+        <div style="width: 100%; height: 100%; text-align: center; border: 1px solid #000; position: relative">
+            <div style="background-color: #c3c3c3; font-weight: bold; margin: 3px; padding: 2px">
+                Sprawdził(a) i spakował(a):
+            </div>
+            <div style="font-size: 6px; position: absolute; bottom: 0; left: 0; width: 100%">
+                Podpis osoby odpowiedzialnej za pakowanie reklamacji
+            </div>
+        </div>
+    </div>
+</section>
+
 </body>
 </html>

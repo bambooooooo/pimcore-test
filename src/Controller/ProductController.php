@@ -265,12 +265,12 @@ class ProductController extends FrontendController
 
     private const ALLOWED_FIELDS = [
         'Code', 'Description', 'Material', 'MaterialVendor', 'MaterialName',
-        'Length', 'Width', 'Quantity', 'Price', 'Grain',
+        'Length', 'Width', 'Quantity', 'Price', 'Grain', 'Mass',
         'BorderTop', 'BorderRight', 'BorderBottom', 'BorderLeft',
         'extra1Name', 'extra1Value', 'extra2Name', 'extra2Value',
     ];
 
-    private const NUMERIC_FIELDS = ['Length', 'Width', 'Quantity', 'Price'];
+    private const NUMERIC_FIELDS = ['Length', 'Width', 'Quantity', 'Price', 'Mass'];
 
     private const BORDER_FIELDS = ['BorderTop', 'BorderRight', 'BorderBottom', 'BorderLeft'];
 
@@ -331,6 +331,7 @@ class ProductController extends FrontendController
         $totals = [
             'Quantity' => array_sum(array_map(static fn (array $r) => (float) ($r['Quantity'] ?? 0), $rows)),
             'Price' => round(array_sum(array_map(static fn (array $r) => (float) ($r['Price'] ?? 0), $rows)), 2),
+            'Mass' => round(array_sum(array_map(static fn (array $r) => (float) ($r['Mass'] ?? 0), $rows)), 2),
         ];
 
         $data = [];
