@@ -8,6 +8,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Pimcore\Bundle\WebToPrintBundle\Processor;
 use Pimcore\Controller\FrontendController;
 use Pimcore\Model\DataObject;
+use Pimcore\Model\DataObject\Concrete;
 use Pimcore\Model\DataObject\Accessory;
 use Pimcore\Model\DataObject\Data\BlockElement;
 use Pimcore\Model\DataObject\Data\ObjectMetadata;
@@ -20,6 +21,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use App\Service\ProductSetJsonExporter;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 #[Route('/products', name: 'products')]
 class ProductController extends FrontendController
@@ -368,6 +373,39 @@ class ProductController extends FrontendController
             'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, "Reklamacja-" . $id . ".pdf"),
             'Cache-Control' => 'no-store',
         ]);
+    }
+
+    #[Route(
+        '/llm-json/{id}',
+        name: '_llm_json',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function llmJson(int $id, Request $request, ProductSetJsonExporter $exporter): JsonResponse
+    {
+        $object = Concrete::getById($id);
+        if (!ProductSetJsonExporter::supports($object)) {
+            throw new NotFoundHttpException(sprintf('No Product or ProductSet with ID %d.', $id));
+        }
+
+        $languages = array_filter(array_map('trim', explode(',', (string) $request->query->get('lang', ''))));
+
+        // Inheritance is off in the admin context by default; enable it only for this export.
+        $json = DataObject\Service::useInheritedValues(
+            true,
+            fn () => $exporter->toJson($object, $languages ?: null)
+        );
+
+        $response = new JsonResponse($json, 200, [], true);
+
+        if ($request->query->getBoolean('download')) {
+            $response->headers->set('Content-Disposition', $response->headers->makeDisposition(
+                ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+                sprintf('%d.json', $id)
+            ));
+        }
+
+        return $response;
     }
 
     /**

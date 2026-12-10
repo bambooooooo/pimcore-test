@@ -288,7 +288,23 @@ document.addEventListener(pimcore.events.postOpenObject, function(e){
                         const path = "/export/images/" + e.detail.object.id;
                         window.open(path);
                     }
-                }
+                },
+		{
+		   text: 'LLM JSON',
+     		   tooltip: 'Download JSON dump of this product set (saved version) for the LLM',
+	           iconCls: 'pimcore_material_icon_download pimcore_material_icon',
+		   scale: 'medium',
+	           handler: function () {
+        	   	if (e.detail.object.isDirty && e.detail.object.isDirty()) {
+               		 	pimcore.helpers.showNotification(
+                    			'Unsaved changes',
+	                   		'The export uses the saved version. Save the object first to include your changes.',
+	                    		'info');
+        		}
+
+	                pimcore.helpers.download('/products/llm-json/' + e.detail.object.id + '?download=1');
+           	  }
+	        }
             ]
         });
 
