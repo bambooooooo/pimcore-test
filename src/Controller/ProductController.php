@@ -293,6 +293,8 @@ class ProductController extends FrontendController
         'board' => 'Płyta / dekor',
         'options' => 'Usługi',
         'notes' => 'Uwagi',
+        'cnc' => 'Sekcja CNC',
+        'packing' => 'Sekcja pakowanie'
     ];
 
     #[Route("/bom/{id}/pdf", name: '_claim', methods: ['POST'])]
@@ -328,6 +330,8 @@ class ProductController extends FrontendController
             'value' => $product->getName('pl')
         ];
 
+        $cncSection = array_key_exists('cnc', $payload['fields']);
+        $packingSection =  array_key_exists('packing', $payload['fields']);
 
         if ($columns === [] || $rows === []) {
             throw new BadRequestHttpException('Nothing to print.');
@@ -360,6 +364,8 @@ class ProductController extends FrontendController
             'numericFields' => self::NUMERIC_FIELDS,
             'showPreview' => $showPreview,
             'product' => $product,
+            'showCncSection' => $cncSection,
+            'showPackingSection' => $packingSection
         ]);
 
 
