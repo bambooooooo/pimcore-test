@@ -97,31 +97,39 @@
 {% if app.user.user.allowed('factory_claims') and obj.BOM %}
 
     <form id="pdf-order-form" class="pdf-form" onsubmit="return false;">
-        <div class="row">
+        <div class="row" style="padding: 2px 0">
             <div class="col-6">
                 Klient
             </div>
             <div class="col-6">
                 <input type="text" name="customer" style="width: 100%" required/>
             </div>
+        </div>
+        <div class="row" style="padding: 2px 0">
             <div class="col-6">
                 Nr reklamacji
             </div>
             <div class="col-6">
                 <input type="text" name="orderNumber" style="width: 100%"/>
             </div>
+        </div>
+        <div class="row" style="padding: 2px 0">
             <div class="col-6">
                 Nr zewnętrzny reklamacji
             </div>
             <div class="col-6">
                 <input type="text" name="orderExternalNumber" style="width: 100%"/>
             </div>
+        </div>
+        <div class="row" style="padding: 2px 0">
             <div class="col-6">
                 Wartość reklamacji
             </div>
             <div class="col-6">
                 <input type="number" step="0.01" min="0" name="orderValue" style="width: 100%"/>
             </div>
+        </div>
+        <div class="row" style="padding: 2px 0">
             <div class="col-6">
                 Termin realizacji
             </div>
@@ -129,7 +137,22 @@
                 <input type="date" name="deliveryDate" style="width: 100%">
             </div>
         </div>
-
+        <div class="row" style="padding: 2px 0">
+            <div class="col-6">
+                Drukuj sekcję pakowania
+            </div>
+            <div class="col-6">
+                <input type="checkbox" name="packing" style="width: 22px; height: 22px;">
+            </div>
+        </div>
+        <div class="row" style="padding: 2px 0">
+            <div class="col-6">
+                Drukuj sekcję CNC
+            </div>
+            <div class="col-6">
+                <input type="checkbox" name="cnc" style="width: 22px; height: 22px;">
+            </div>
+        </div>
     </form>
 
     <link href="https://unpkg.com/tabulator-tables@6.6.1/dist/css/tabulator_modern.min.css" rel="stylesheet">
