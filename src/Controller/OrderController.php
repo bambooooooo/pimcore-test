@@ -47,7 +47,7 @@ class OrderController extends FrontendController
 
                 foreach ($obj->getProducts() as $lip)
                 {
-                    if($lip->getElement()->getOptimikExportSku() && $lip->getElement()->getOptimikExportSerieSize() 
+                    if($lip->getElement()->getOptimikExportSku() && $lip->getElement()->getOptimikExportSerieSize()
                         && $lip->getQuantity() / $lip->getElement()->getOptimikExportSerieSize() == round($lip->getQuantity() / $lip->getElement()->getOptimikExportSerieSize()))
                     {
                         $row = $lip->getElement()->getOptimikExportSku() . ";" . ($lip->getQuantity() / $lip->getElement()->getOptimikExportSerieSize());
@@ -83,6 +83,21 @@ class OrderController extends FrontendController
         $product = $request->query->get('searchProduct');
 
         $data = $this->optimik->getBulkSheets($ids, $product);
+
+        return new JsonResponse($data);
+    }
+
+    #[Route('/borders', name: '_borders')]
+    public function optimikGetBulkOrdersAction(Request $request): Response
+    {
+        $ids = $request->query->get('id');
+
+        if(!$ids)
+            return new Response("Empty id list", Response::HTTP_BAD_REQUEST);
+
+        $product = $request->query->get('searchProduct');
+
+        $data = $this->optimik->getBulkBorders($ids, $product);
 
         return new JsonResponse($data);
     }
