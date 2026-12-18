@@ -33,6 +33,22 @@ class OptimikService
         });
     }
 
+    public function getBulkBorders(string $ids, string $product = null)
+    {
+        $url = '/orders/borders?id=' . $ids;
+
+        if($product){
+            $url .= '&searchProduct=' . $product;
+        }
+
+        return $this->cache->get('optimik_' . md5($url), function (ItemInterface $item) use ($url){
+            $data = $this->httpClient->request('GET', $url)->toArray();
+            $ttl = count($data) ? 60 * 60 * 2 : 60;
+            $item->expiresAfter($ttl);
+            return $data;
+        });
+    }
+
     public function getBOMForSku(string $sku)
     {
         $url = '/products/elements/' . $sku;

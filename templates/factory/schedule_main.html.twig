@@ -452,6 +452,23 @@
                 })
             }
 
+            function formatNumber(
+                number,
+                thousandsSeparator = ' ',
+                decimalSeparator = ',',
+                decimals = 2
+            ) {
+                return new Intl.NumberFormat('en-US', {
+                    useGrouping: true,
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                })
+                    .format(number)
+                    .replace(/,/g, '\x00')
+                    .replace(/\./g, decimalSeparator)
+                    .replace(/\x00/g, thousandsSeparator);
+            }
+
             $.datepicker.regional.pl = {
                 closeText: "Zamknij",
                 prevText: "Poprzedni",
@@ -812,6 +829,70 @@
                 });
             });
 
+            $(".serie-borders-btn").click(function() {
+                var r = $(this);
+                var id = r.attr("data-id");
+                let isArray = id.includes('-');
+
+                $("#serie-borders-icon-" + id).toggle();
+                $("#serie-borders-spinner-" + id).toggle();
+
+                let url = "/orders/borders?id=" + id.replaceAll('-', ',');
+
+                $.ajax({
+                    url: url,
+                    type: "GET",
+                    crossDomain: true,
+                    headers: {
+                        "Access-Control-Allow-Origin":"*"
+                    },
+                    success: function(data) {
+                        console.log(data);
+
+                        var output = "<table class=\"table\">" +
+                            "<thead>" +
+                            "<tr>" +
+                            "<td></td>" +
+                            "<td>#</td>" +
+                            "<td>Obrzeże</td>" +
+                            "<td>Nazwa</td>" +
+                            "<td>Ilość m.b.</td>" +
+                            "</tr>" +
+                            "</thead>" +
+                            "<tbody>";
+
+                        let no = 1;
+
+                        for (var key in data) {
+                            output += "<tr>" +
+                                    "<td><input type=\"checkbox\" style=\"width: 25px; height: 25px\"></td>" +
+                                    "<td>" + no + "</td>" +
+                                    "<td>" + data[key].kod + "</td>" +
+                                    "<td>" + data[key].nazwa + "</td>" +
+                                    "<td>" + formatNumber(data[key].ilosc) + "</td>" +
+                                "</tr>";
+                            no++;
+                        }
+
+                        var modalTitle = r.attr("data-label");
+
+                        $("#title").html("Obrzeża " + modalTitle);
+                        $("#info").html(output);
+                        modal.show();
+
+                        // alert(output);
+                    },
+                    complete: function(){
+                        $("#serie-borders-icon-" + id).toggle();
+                        $("#serie-borders-spinner-" + id).toggle();
+                    },
+                    error: function(data) {
+                        alert("error");
+                        console.log(data);
+                    }
+                });
+            });
+
             // DIRTY DEV
             // use in local only
             // DO NOT USE IN PRODUCTION
@@ -870,51 +951,7 @@
                 });
             });
 
-            $(".serie-borders-btn").click(function() {
-                var r = $(this);
-                var id = r.attr("data-id");
-                let isArray = id.includes('-');
 
-                $("#serie-borders-icon-" + id).toggle();
-                $("#serie-borders-spinner-" + id).toggle();
-
-                let url = optimikServerUrl + "/orders/borders/" + id;
-
-                if(isArray){
-                    url = optimikServerUrl + "/orders/batch/borders?id=" + id.replaceAll('-', ',');
-                }
-
-                $.ajax({
-                    url: url,
-                    type: "GET",
-                    crossDomain: true,
-                    headers: {
-                        "Access-Control-Allow-Origin":"*"
-                    },
-                    success: function(data) {
-                        console.log(data);
-                        var output = "Obrzeża\r\n";
-                        output += "==========================\r\n";
-
-                        let no = 1;
-
-                        for (var key in data) {
-                            output += no + ". " + data[key].kod + " - " + data[key].nazwa + ": " + Math.round(data[key].ilosc * 1.1, 2) + " m\r\n";
-                            no++;
-                        }
-
-                        alert(output);
-                    },
-                    complete: function(){
-                        $("#serie-borders-icon-" + id).toggle();
-                        $("#serie-borders-spinner-" + id).toggle();
-                    },
-                    error: function(data) {
-                        alert("error");
-                        console.log(data);
-                    }
-                });
-            });
 
             $(".serie-supplies-btn").click(function() {
                 var r = $(this);
