@@ -33,6 +33,7 @@
  * - ParametersAllegro [classificationstore]
  * - GoogleCategory [select]
  * - base [quantityValue]
+ * - price_purchase [quantityValue]
  * - price_base [quantityValue]
  * - price_catalog_pln [quantityValue]
  * - price_catalog_eur [quantityValue]
@@ -58,6 +59,8 @@
  * - price_dropeu12 [quantityValue]
  * - price_dropeu17 [quantityValue]
  * - price_hurteu20 [quantityValue]
+ * - price_new_purchase [quantityValue]
+ * - date_price_new_purchase [date]
  * - price_new_base [quantityValue]
  * - date_price_new_base [date]
  * - price_new_catalog_pln [quantityValue]
@@ -154,7 +157,7 @@ return \Pimcore\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Produkt',
    'description' => 'Towar, który można sprzedać',
    'creationDate' => NULL,
-   'modificationDate' => 1796593003,
+   'modificationDate' => 1798550524,
    'userOwner' => 2,
    'userModification' => 2,
    'parentClass' => '',
@@ -1459,6 +1462,46 @@ Parametry produktu podzielone na kolekcje i grupy.',
                       )),
                       1 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
+                         'name' => 'price_purchase',
+                         'title' => 'Cena zakupu netto',
+                         'tooltip' => '',
+                         'mandatory' => false,
+                         'noteditable' => false,
+                         'index' => false,
+                         'locked' => false,
+                         'style' => '',
+                         'permissions' => NULL,
+                         'fieldtype' => '',
+                         'relationType' => false,
+                         'invisible' => false,
+                         'visibleGridView' => false,
+                         'visibleSearch' => false,
+                         'blockedVarsForExport' => 
+                        array (
+                        ),
+                         'unitWidth' => '',
+                         'defaultUnit' => NULL,
+                         'validUnits' => 
+                        array (
+                          0 => 'PLN',
+                          1 => 'USD',
+                          2 => 'EUR',
+                          3 => 'GBP',
+                        ),
+                         'unique' => false,
+                         'autoConvert' => true,
+                         'defaultValueGenerator' => '',
+                         'width' => '',
+                         'defaultValue' => NULL,
+                         'integer' => false,
+                         'unsigned' => false,
+                         'minValue' => NULL,
+                         'maxValue' => NULL,
+                         'decimalSize' => NULL,
+                         'decimalPrecision' => NULL,
+                      )),
+                      2 => 
+                      \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_base',
                          'title' => 'Cena bazowa netto (TKW)',
                          'tooltip' => '',
@@ -1494,7 +1537,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      2 => 
+                      3 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_catalog_pln',
                          'title' => 'Cena katalogowa PLN',
@@ -1531,7 +1574,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      3 => 
+                      4 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_catalog_eur',
                          'title' => 'Cena katalogowa EUR',
@@ -1568,7 +1611,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      4 => 
+                      5 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Layout\Tabpanel::__set_state(array(
                          'name' => 'Layout',
                          'type' => NULL,
@@ -2715,6 +2758,70 @@ Parametry produktu podzielone na kolekcje i grupy.',
                     array (
                       0 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
+                         'name' => 'price_new_purchase',
+                         'title' => '(Nowa) Cena zakupu netto',
+                         'tooltip' => '',
+                         'mandatory' => false,
+                         'noteditable' => false,
+                         'index' => false,
+                         'locked' => false,
+                         'style' => 'float: left; margin-right: 8px;',
+                         'permissions' => NULL,
+                         'fieldtype' => '',
+                         'relationType' => false,
+                         'invisible' => false,
+                         'visibleGridView' => false,
+                         'visibleSearch' => false,
+                         'blockedVarsForExport' => 
+                        array (
+                        ),
+                         'unitWidth' => '',
+                         'defaultUnit' => NULL,
+                         'validUnits' => 
+                        array (
+                          0 => 'PLN',
+                          1 => 'USD',
+                          2 => 'EUR',
+                          3 => 'GBP',
+                        ),
+                         'unique' => false,
+                         'autoConvert' => true,
+                         'defaultValueGenerator' => '',
+                         'width' => '',
+                         'defaultValue' => NULL,
+                         'integer' => false,
+                         'unsigned' => true,
+                         'minValue' => NULL,
+                         'maxValue' => NULL,
+                         'decimalSize' => NULL,
+                         'decimalPrecision' => NULL,
+                      )),
+                      1 => 
+                      \Pimcore\Model\DataObject\ClassDefinition\Data\Date::__set_state(array(
+                         'name' => 'date_price_new_purchase',
+                         'title' => 'Od',
+                         'tooltip' => '',
+                         'mandatory' => false,
+                         'noteditable' => false,
+                         'index' => false,
+                         'locked' => false,
+                         'style' => '',
+                         'permissions' => NULL,
+                         'fieldtype' => '',
+                         'relationType' => false,
+                         'invisible' => false,
+                         'visibleGridView' => false,
+                         'visibleSearch' => false,
+                         'blockedVarsForExport' => 
+                        array (
+                        ),
+                         'defaultValue' => NULL,
+                         'useCurrentDate' => false,
+                         'columnType' => 'date',
+                         'defaultValueGenerator' => '',
+                      )),
+                      2 => 
+                      \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_new_base',
                          'title' => '(Nowa) Cena bazowa netto PLN',
                          'tooltip' => '',
@@ -2750,7 +2857,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      1 => 
+                      3 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\Date::__set_state(array(
                          'name' => 'date_price_new_base',
                          'title' => 'Od',
@@ -2774,7 +2881,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'columnType' => 'date',
                          'defaultValueGenerator' => '',
                       )),
-                      2 => 
+                      4 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_new_catalog_pln',
                          'title' => '(Nowa cena) Cena katalogowa PLN',
@@ -2811,7 +2918,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      3 => 
+                      5 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\Date::__set_state(array(
                          'name' => 'date_price_new_catalog_pln',
                          'title' => 'Od',
@@ -2835,7 +2942,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'columnType' => 'date',
                          'defaultValueGenerator' => '',
                       )),
-                      4 => 
+                      6 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_new_catalog_eur',
                          'title' => '(Nowa cena) Cena katalogowa EUR',
@@ -2872,7 +2979,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'decimalSize' => NULL,
                          'decimalPrecision' => NULL,
                       )),
-                      5 => 
+                      7 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\Date::__set_state(array(
                          'name' => 'date_price_new_catalog_eur',
                          'title' => 'Od',
@@ -2896,7 +3003,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                          'columnType' => 'date',
                          'defaultValueGenerator' => '',
                       )),
-                      6 => 
+                      8 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Layout\Tabpanel::__set_state(array(
                          'name' => 'Layout',
                          'type' => NULL,
