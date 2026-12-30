@@ -157,7 +157,7 @@ return \Pimcore\Model\DataObject\ClassDefinition::__set_state(array(
    'title' => 'Produkt',
    'description' => 'Towar, który można sprzedać',
    'creationDate' => NULL,
-   'modificationDate' => 1798550524,
+   'modificationDate' => 1798624716,
    'userOwner' => 2,
    'userModification' => 2,
    'parentClass' => '',
@@ -1463,7 +1463,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                       1 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_purchase',
-                         'title' => 'Cena zakupu netto',
+                         'title' => 'Cena zakupu netto (import)',
                          'tooltip' => '',
                          'mandatory' => false,
                          'noteditable' => false,
@@ -2759,7 +2759,7 @@ Parametry produktu podzielone na kolekcje i grupy.',
                       0 => 
                       \Pimcore\Model\DataObject\ClassDefinition\Data\QuantityValue::__set_state(array(
                          'name' => 'price_new_purchase',
-                         'title' => '(Nowa) Cena zakupu netto',
+                         'title' => '(Nowa) Cena zakupu netto (import)',
                          'tooltip' => '',
                          'mandatory' => false,
                          'noteditable' => false,
